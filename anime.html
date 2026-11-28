@@ -704,18 +704,18 @@
   let sbClient = null;
 
   function initSupabase() {
-    const url = localStorage.getItem('aniquest_sb_url');
-    const key = localStorage.getItem('aniquest_sb_key');
-if (url && key && window.supabase) {
+    const url = 'https://xklzzzbqacpzzvemmsjz.supabase.co';
+    const key = 'sb_publishable_dwUY_UxFsxDqTb6libA5zA_bVrxgMbo';
+    if (window.supabase) {
       try {
         sbClient = window.supabase.createClient(url, key);
-return true;
+        return true;
       } catch (e) {
         console.warn('Failed to init Supabase client:', e);
       }
     }
     sbClient = null;
-return false;
+    return false;
   }
 
   async function loadDiary() {
