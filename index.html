@@ -1,0 +1,1027 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AniQuest</title>
+<link rel="icon" type="image/png" href="akatsuki-logo.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --primary: #364156;
+    --accent: #7D93B2;
+    --gold: #7D93B2;
+    --dark: #11151C;
+    --light-bg: #212D40;
+    --cream: #364156;
+    --sky: #364156;
+    --text: #EAF0F8;
+    --muted: #8DA0B8;
+    --white: #ffffff;
+    --radius: 18px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Nunito', sans-serif; background: var(--light-bg); color: var(--text); overflow-x: hidden; }
+
+  /* ── NAV ── */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px; background: rgba(17,21,28,0.92);
+    backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100;
+    border-bottom: 1px solid rgba(54,65,86,0.30);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 700; color: var(--primary); text-decoration: none; }
+  .logo img { width: 36px; height: 36px; border-radius: 0; background: transparent; }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--text); font-size: 0.95rem; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--primary); }
+  .nav-cta {
+    background: var(--primary); color: white; border: none; padding: 10px 22px;
+    border-radius: 50px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; transition: background .2s, transform .15s;
+  }
+  .nav-cta:hover { background: #485875; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 88vh; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #11151C 0%, #212D40 50%, #364156 100%);
+    display: grid; grid-template-columns: 1fr 1fr; align-items: stretch;
+    padding: 0;
+  }
+  .hero-content {
+    max-width: 520px; z-index: 4; position: relative;
+    text-shadow: 0 2px 18px rgba(17,21,28,0.7);
+    padding: 80px 0 80px 60px; align-self: center;
+  }
+  .hero-eyebrow { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--primary); margin-bottom: 18px; font-weight: 600; }
+  .hero-title { font-family: 'Bebas Neue', cursive; font-size: clamp(3rem, 6vw, 5.2rem); line-height: 1.05; margin-bottom: 20px; }
+  .hero-title span { color: var(--accent); }
+  .hero-desc { font-size: 1rem; color: var(--muted); line-height: 1.7; margin-bottom: 32px; max-width: 340px; }
+  .hero-btns { display: flex; align-items: center; gap: 20px; }
+  .btn-primary {
+    background: var(--primary); color: white; padding: 13px 26px; border-radius: 50px;
+    font-size: 0.95rem; font-weight: 600; text-decoration: none; display: inline-flex;
+    align-items: center; gap: 8px; transition: background .2s, transform .15s;
+  }
+  .btn-primary:hover { background: #485875; transform: translateY(-2px); }
+  .btn-watch { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 500; font-size: 0.95rem; }
+  .btn-watch .play-icon {
+    width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--text);
+    display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
+    transition: background .2s, color .2s;
+  }
+  .btn-watch:hover .play-icon { background: var(--primary); border-color: var(--primary); color: white; }
+
+  .hero-image {
+    position: relative; z-index: 1; overflow: hidden;
+    width: 100%; height: 100%; min-height: 88vh;
+  }
+  .hero-image video {
+    width: 100%; height: 100%; display: block;
+    object-fit: cover; object-position: center top;
+    mask-image: linear-gradient(to right, transparent 0%, black 22%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 22%);
+    filter: drop-shadow(-20px 0 40px rgba(17,21,28,0.9));
+  }
+
+  /* floating sakura petals */
+  .petal { position: absolute; width: 14px; height: 14px; background: url('https://www.svgrepo.com/show/530218/sakura.svg') center/contain no-repeat; opacity: 0.7; animation: fall linear infinite; pointer-events: none; z-index: 3; }
+  @keyframes fall { 0% { transform: translateY(-60px) rotate(0deg); opacity: .8; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+
+  /* ── ABOUT ── */
+  .about {
+    display: flex; gap: 48px; align-items: center; padding: 80px 48px;
+    background: #212D40; max-width: 1100px; margin: 0 auto; border-radius: var(--radius);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.65), 0 8px 24px rgba(17,21,28,0.8);
+    margin-top: -40px; position: relative; z-index: 2;
+  }
+  .about-imgs { flex: 1; position: relative; }
+  .about-img-main {
+    width: 100%; height: 320px; object-fit: cover;
+    border-radius: var(--radius); display: block;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.7), 0 4px 12px rgba(17,21,28,0.5);
+  }
+
+  .about-text { flex: 1; padding-left: 16px; }
+  .about-text .eyebrow { font-size: 0.72rem; letter-spacing: 3px; text-transform: uppercase; color: var(--primary); margin-bottom: 12px; font-weight: 600; }
+  .about-text h2 { font-family: 'Bebas Neue', cursive; font-size: 2.4rem; line-height: 1.15; margin-bottom: 16px; }
+  .about-text p { color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+  .know-more { color: var(--primary); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border-bottom: 2px solid var(--primary); padding-bottom: 2px; }
+  .know-more:hover { color: var(--accent); border-color: var(--accent); }
+  .pickaxe-icon { font-size: 2.5rem; opacity: 0.12; position: absolute; right: -10px; top: 20px; transform: rotate(-20deg); }
+
+  /* ── ANIMES TO WATCH SLIDER ── */
+  .featured { padding: 80px 48px; text-align: center; }
+  .section-label { font-size: 0.75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); margin-bottom: 28px; font-weight: 600; }
+  .projects-track-wrapper { position: relative; width: 100%; }
+  .projects-track-viewport {
+    overflow: hidden;
+    width: 100%;
+    padding: 40px 16px;
+    margin: -40px -16px;
+  }
+  .projects-track {
+    display: flex;
+    gap: 18px;
+    transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+    will-change: transform;
+  }
+  .project-card {
+    flex: 0 0 calc(25% - 13.5px);
+    min-width: calc(25% - 13.5px);
+    box-sizing: border-box;
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+    border: none;
+    outline: none;
+    transition: transform .25s ease, box-shadow .25s ease;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .project-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 32px rgba(0, 0, 0, 0.7);
+    border: none;
+    outline: none;
+  }
+  .project-card img { width: 100%; height: 260px; object-fit: cover; display: block; transition: transform .3s ease; }
+  .project-card:hover img { transform: scale(1.05); }
+  .project-card .card-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(17,21,28,0.95));
+    color: white; padding: 28px 14px 12px; font-size: 0.95rem; font-weight: 700; text-align: left;
+    display: flex; justify-content: space-between; align-items: flex-end;
+  }
+  .project-card .card-arrow {
+    font-size: 0.85rem; opacity: 0.7; transition: transform .2s, opacity .2s;
+  }
+  .project-card:hover .card-arrow {
+    transform: translate(2px, -2px); opacity: 1; color: var(--accent);
+  }
+  .track-btn {
+    position: absolute; top: 50%; transform: translateY(-50%); background: #364156;
+    border: none; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45); font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
+    transition: background .2s, transform .2s; z-index: 10; color: white;
+  }
+  .track-btn:hover { background: #485875; transform: translateY(-50%) scale(1.1); }
+  .track-btn.next { right: -22px; }
+  .track-btn.prev { left: -22px; }
+  @media (max-width: 1024px) {
+    .project-card {
+      flex: 0 0 calc(33.333% - 12px);
+      min-width: calc(33.333% - 12px);
+    }
+  }
+  @media (max-width: 680px) {
+    .project-card {
+      flex: 0 0 calc(50% - 9px);
+      min-width: calc(50% - 9px);
+    }
+  }
+
+  /* ── QUOTE BANNER ── */
+  .quote-banner {
+    background: url('https://images3.alphacoders.com/132/1326056.jpg') center/cover no-repeat;
+    position: relative; padding: 80px 48px; display: flex; align-items: flex-end;
+    min-height: 340px;
+  }
+  .quote-banner::before { content: ''; position: absolute; inset: 0; background: rgba(30,27,75,0.55); }
+  .quote-content { position: relative; z-index: 1; }
+  .quote-mark { font-size: 5rem; line-height: 0.5; color: rgba(255,255,255,0.3); font-family: Georgia, serif; }
+  .quote-text { font-family: 'Bebas Neue', cursive; font-size: clamp(1.4rem, 3vw, 2.2rem); color: white; max-width: 560px; margin-top: 16px; line-height: 1.3; }
+  .quote-line { display: inline-block; width: 60px; height: 2px; background: var(--accent); margin-left: 16px; vertical-align: middle; }
+
+
+
+  /* ── FOOTER ── */
+  footer { background: var(--dark); color: rgba(255,255,255,0.7); text-align: center; padding: 28px 48px; font-size: 0.85rem; }
+  footer span { color: var(--accent); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+  /* ── ANIME DIARY ── */
+  .diary-section {
+    padding: 80px 48px;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+  .diary-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .diary-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(2.4rem, 4.5vw, 3.4rem);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .diary-subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 600px;
+    margin: 0 auto 18px;
+    line-height: 1.6;
+  }
+  .supabase-status-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(17, 21, 28, 0.75);
+    padding: 6px 18px;
+    border-radius: 50px;
+    border: 1px solid rgba(125, 147, 178, 0.25);
+    font-size: 0.8rem;
+  }
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+  }
+  .sync-badge.local { color: var(--accent); }
+  .sync-badge.supabase { color: #52c41a; }
+  .supabase-btn {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+    opacity: 0.85;
+    transition: opacity .2s, color .2s;
+  }
+  .supabase-btn:hover { opacity: 1; color: var(--accent); }
+
+  /* Add Anime Form */
+  .diary-add-card {
+    background: #11151C;
+    border-radius: var(--radius);
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1.5fr auto;
+    gap: 14px;
+    align-items: center;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    border: 1px solid rgba(125, 147, 178, 0.2);
+    margin-bottom: 32px;
+  }
+  .diary-add-card input,
+  .diary-add-card select {
+    width: 100%;
+    background: #212D40;
+    border: 1px solid rgba(125, 147, 178, 0.3);
+    color: var(--text);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .diary-add-card input:focus,
+  .diary-add-card select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(125, 147, 178, 0.2);
+  }
+  .diary-add-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .2s, transform .15s;
+  }
+  .diary-add-btn:hover {
+    background: #485875;
+    transform: translateY(-1px);
+  }
+
+  /* Tabs */
+  .diary-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .diary-tab {
+    background: rgba(17, 21, 28, 0.7);
+    border: 1px solid rgba(125, 147, 178, 0.25);
+    color: var(--muted);
+    padding: 10px 24px;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all .2s;
+  }
+  .diary-tab:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .diary-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--accent);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .tab-count {
+    background: rgba(0,0,0,0.3);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+  }
+
+  /* Diary Card Grid */
+  .diary-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 18px;
+  }
+  .diary-card {
+    background: #11151C;
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid rgba(125, 147, 178, 0.18);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform .2s, border-color .2s;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  }
+  .diary-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+  }
+  .diary-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .diary-card-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .diary-status-pill {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .diary-status-pill.to-watch {
+    background: rgba(125, 147, 178, 0.2);
+    color: var(--accent);
+    border: 1px solid rgba(125, 147, 178, 0.4);
+  }
+  .diary-status-pill.completed {
+    background: rgba(82, 196, 26, 0.2);
+    color: #73d13d;
+    border: 1px solid rgba(82, 196, 26, 0.4);
+  }
+  .diary-card-rating {
+    font-size: 0.85rem;
+    color: #FBBF24;
+    margin-bottom: 14px;
+  }
+  .diary-card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(125, 147, 178, 0.12);
+    padding-top: 12px;
+    margin-top: 6px;
+  }
+  .diary-action-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: color .2s;
+  }
+  .diary-action-btn:hover { color: var(--text); }
+  .diary-action-btn.toggle { color: var(--accent); }
+  .diary-action-btn.toggle:hover { color: white; }
+  .diary-action-btn.delete { color: #f87171; opacity: 0.75; }
+  .diary-action-btn.delete:hover { opacity: 1; }
+
+  .diary-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 48px 24px;
+    background: rgba(17, 21, 28, 0.5);
+    border-radius: 14px;
+    border: 1px dashed rgba(125, 147, 178, 0.25);
+    color: var(--muted);
+  }
+  .diary-empty span {
+    font-size: 2.2rem;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  /* Supabase Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-card {
+    background: #11151C;
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 500px;
+    width: 100%;
+    position: relative;
+    border: 1px solid rgba(125, 147, 178, 0.3);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 18px;
+    background: transparent; border: none; font-size: 1.6rem;
+    color: var(--muted); cursor: pointer;
+  }
+  .modal-close:hover { color: white; }
+  .modal-card h3 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.8rem;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .modal-desc {
+    color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 20px;
+  }
+  .modal-field {
+    margin-bottom: 16px;
+  }
+  .modal-field label {
+    display: block; font-size: 0.78rem; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--accent); margin-bottom: 6px; font-weight: 600;
+  }
+  .modal-field input {
+    width: 100%; background: #212D40; border: 1px solid rgba(125, 147, 178, 0.3);
+    color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; outline: none;
+    font-family: inherit;
+  }
+  .modal-actions {
+    display: flex; gap: 12px; margin-top: 24px;
+  }
+  .btn-save-sb {
+    background: #364156; color: white; border: none; padding: 10px 20px;
+    border-radius: 8px; font-weight: 600; cursor: pointer; flex: 1;
+    transition: background .2s;
+  }
+  .btn-save-sb:hover { background: #485875; }
+  .btn-disconnect-sb {
+    background: transparent; color: var(--muted); border: 1px solid rgba(125, 147, 178, 0.3);
+    padding: 10px 18px; border-radius: 8px; font-size: 0.82rem; cursor: pointer;
+    transition: color .2s;
+  }
+  .btn-disconnect-sb:hover { color: var(--text); }
+  .modal-sql-hint {
+    margin-top: 18px; text-align: center; color: var(--muted); font-size: 0.78rem;
+  }
+
+  @media (max-width: 800px) {
+    .diary-add-card { grid-template-columns: 1fr; }
+    .diary-section { padding: 60px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <img src="akatsuki-logo.png" alt="Akatsuki logo" style="border-radius:0;background:transparent;"/>
+    AniQuest
+  </a>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#projects">Animes to Watch</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#diary">Diary</a></li>
+  </ul>
+  <button class="nav-cta" onclick="window.open('https://www.miruro.cx/')">Let&apos;s Watch &#x2192;</button>
+</nav>
+
+<!-- SAKURA PETALS -->
+<script>
+(function(){
+  const colors = ['#ffb7c5','#ff8fab','#ffc8dd','#ffafcc'];
+  for(let i=0;i<14;i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.cssText = `left:${Math.random()*100}vw; top:${Math.random()*-200}px; animation-duration:${6+Math.random()*10}s; animation-delay:${Math.random()*8}s; filter:hue-rotate(${Math.random()*60}deg); width:${10+Math.random()*12}px; height:${10+Math.random()*12}px;`;
+    document.body.appendChild(p);
+  }
+})();
+</script>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-eyebrow">&#9733; Discover Your Next Anime Obsession</p>
+    <h1 class="hero-title">Discover<br>Stream<br><span>Immerse</span></h1>
+    <p class="hero-desc">Your ultimate anime gateway. Discover top-rated series, hidden gems, and legendary sagas curated for your next unforgettable binge session.</p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary">Find Animes to Watch &#x2192;</a>
+      <a href="#about" class="btn-watch">
+        <span class="play-icon">&#9654;</span>
+        About AniQuest
+      </a>
+    </div>
+  </div>
+  <div class="hero-image">
+    <video src="killua-loop.mp4" autoplay loop muted playsinline></video>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-imgs">
+    <img class="about-img-main" src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=500&q=80" alt="Anime scene"/>
+    <div class="pickaxe-icon">📺</div>
+  </div>
+  <div class="about-text">
+    <p class="eyebrow">Streaming Platform</p>
+    <h2>Unlimited Anime.<br>Zero Interruptions.</h2>
+    <p>AniQuest brings thousands of episodes, cinematic movies, and fresh seasonal simulcasts straight to your screen. From high-octane shonen battles to serene slice-of-life tales, your next favorite series is always just a click away.</p>
+    <a href="#projects" class="know-more">Explore Our Catalog &#x2192;</a>
+  </div>
+</section>
+
+<!-- ANIMES TO WATCH -->
+<section class="featured" id="projects">
+  <p class="section-label">Animes to Watch</p>
+  <div class="projects-track-wrapper">
+    <button class="track-btn prev" onclick="scrollTrack(-1)" aria-label="Previous">&#8592;</button>
+    <div class="projects-track-viewport">
+      <div class="projects-track" id="track">
+        <a href="https://naruto.fandom.com/" target="_blank" rel="noopener noreferrer" class="project-card" title="Narutopedia">
+          <img src="naruto-pic.jpg" alt="Naruto"/>
+          <div class="card-label">
+            <span>Naruto</span>
+            <span class="card-arrow">&#x2197;</span>
+          </div>
+        </a>
+        <a href="https://bleach.fandom.com/" target="_blank" rel="noopener noreferrer" class="project-card" title="Bleach Wiki">
+          <img src="bleach-pic.jpg" alt="Bleach"/>
+          <div class="card-label">
+            <span>Bleach</span>
+            <span class="card-arrow">&#x2197;</span>
+          </div>
+        </a>
+        <a href="https://jujutsu-kaisen.fandom.com/" target="_blank" rel="noopener noreferrer" class="project-card" title="Jujutsu Kaisen Wiki">
+          <img src="jjk-pic.jpg" alt="Jujutsu Kaisen"/>
+          <div class="card-label">
+            <span>Jujutsu Kaisen</span>
+            <span class="card-arrow">&#x2197;</span>
+          </div>
+        </a>
+        <a href="https://onepiece.fandom.com/" target="_blank" rel="noopener noreferrer" class="project-card" title="One Piece Wiki">
+          <img src="onepiece-pic.jpg" alt="One Piece"/>
+          <div class="card-label">
+            <span>One Piece</span>
+            <span class="card-arrow">&#x2197;</span>
+          </div>
+        </a>
+        <a href="https://blackclover.fandom.com/" target="_blank" rel="noopener noreferrer" class="project-card" title="Black Clover Wiki">
+          <img src="blackclover-pic.jpg" alt="Black Clover"/>
+          <div class="card-label">
+            <span>Black Clover</span>
+            <span class="card-arrow">&#x2197;</span>
+          </div>
+        </a>
+      </div>
+    </div>
+    <button class="track-btn next" onclick="scrollTrack(1)" aria-label="Next">&#8594;</button>
+  </div>
+</section>
+
+<!-- ANIME DIARY -->
+<section class="diary-section" id="diary">
+  <div class="diary-header">
+    <p class="section-label">Personal Tracker</p>
+    <h2 class="diary-title">My Anime Diary</h2>
+    <p class="diary-subtitle">Track your anime journey. Organize what you plan to binge and chronicle what you have conquered.</p>
+    
+    <!-- Supabase Status & Sync Bar -->
+    <div class="supabase-status-bar">
+      <span id="sync-indicator" class="sync-badge local">● Local Storage Active</span>
+      <button class="supabase-btn" onclick="openSupabaseModal()">⚙️ Supabase Settings</button>
+    </div>
+  </div>
+
+  <!-- Add Anime Form Card -->
+  <form class="diary-add-card" id="diary-form" onsubmit="handleDiarySubmit(event)">
+    <div>
+      <input type="text" id="anime-title" placeholder="Anime title (e.g. Solo Leveling, Hunter x Hunter)" required />
+    </div>
+    <div>
+      <select id="anime-status">
+        <option value="to-watch">To-Watch</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+    <div>
+      <select id="anime-rating">
+        <option value="">Score (Optional)</option>
+        <option value="10">⭐⭐⭐⭐⭐ (10/10 Masterpiece)</option>
+        <option value="9">⭐⭐⭐⭐½ (9/10 Great)</option>
+        <option value="8">⭐⭐⭐⭐ (8/10 Very Good)</option>
+        <option value="7">⭐⭐⭐½ (7/10 Good)</option>
+        <option value="6">⭐⭐⭐ (6/10 Fine)</option>
+        <option value="5">⭐⭐½ (5/10 Average)</option>
+      </select>
+    </div>
+    <button type="submit" class="diary-add-btn">+ Add Anime</button>
+  </form>
+
+  <!-- Tabs: To-Watch & Completed -->
+  <div class="diary-tabs">
+    <button type="button" class="diary-tab active" id="tab-to-watch" onclick="switchDiaryTab('to-watch')">
+      To-Watch <span class="tab-count" id="count-to-watch">0</span>
+    </button>
+    <button type="button" class="diary-tab" id="tab-completed" onclick="switchDiaryTab('completed')">
+      Completed <span class="tab-count" id="count-completed">0</span>
+    </button>
+  </div>
+
+  <!-- Anime List Container -->
+  <div class="diary-list" id="diary-list"></div>
+</section>
+
+<!-- Supabase Connection Modal -->
+<div class="modal-backdrop" id="supabase-modal" style="display: none;" onclick="closeSupabaseModalOnBackdrop(event)">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeSupabaseModal()">&times;</button>
+    <h3>Connect to Supabase</h3>
+    <p class="modal-desc">Sync your anime diary across devices with your own Supabase project in real time.</p>
+    <div class="modal-field">
+      <label for="sb-url">Project URL</label>
+      <input type="url" id="sb-url" placeholder="https://your-project.supabase.co" />
+    </div>
+    <div class="modal-field">
+      <label for="sb-key">Anon / Public API Key</label>
+      <input type="password" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-save-sb" onclick="saveSupabaseConfig()">Save &amp; Connect</button>
+      <button class="btn-disconnect-sb" onclick="disconnectSupabase()">Use Local Storage</button>
+    </div>
+    <div class="modal-sql-hint">
+      <small>Connects directly to your <code>anime_diary</code> table.</small>
+    </div>
+  </div>
+</div>
+
+<!-- QUOTE BANNER -->
+<section class="quote-banner">
+  <div class="quote-content">
+    <div class="quote-mark">&ldquo;</div>
+    <p class="quote-text">Push past your limits, and become the hero of your own story. <span class="quote-line"></span></p>
+  </div>
+</section>
+
+
+
+<!-- FOOTER -->
+<footer>
+  <p>Made with <span>&hearts;</span> and anime energy &mdash; &copy; 2026 AniQuest</p>
+</footer>
+
+
+
+<script>
+  (function(){
+    const track = document.getElementById('track');
+    let idx = 0;
+    function getStep() {
+      const card = track.querySelector('.project-card');
+      if (!card) return 0;
+      return card.offsetWidth + 18;
+    }
+    function getMaxIdx() {
+      const card = track.querySelector('.project-card');
+      if (!card) return 0;
+      const viewport = track.parentElement;
+      const visible = Math.round(viewport.offsetWidth / (card.offsetWidth + 18));
+      return Math.max(0, track.children.length - visible);
+    }
+    function scrollTrack(dir) {
+      const step = getStep();
+      const max = getMaxIdx();
+      idx += dir;
+      if (idx > max) idx = 0;
+      if (idx < 0) idx = max;
+      track.style.transform = `translateX(-${idx * step}px)`;
+    }
+    window.scrollTrack = scrollTrack;
+    window.addEventListener('resize', () => {
+      idx = Math.min(idx, getMaxIdx());
+      track.style.transform = `translateX(-${idx * getStep()}px)`;
+    });
+  })();
+</script>
+<script>
+  // ── ANIME DIARY STATE & SUPABASE SYNC ──
+  let diaryItems = [];
+  let currentDiaryTab = 'to-watch';
+  let sbClient = null;
+
+  function initSupabase() {
+    const url = localStorage.getItem('aniquest_sb_url');
+    const key = localStorage.getItem('aniquest_sb_key');
+    const indicator = document.getElementById('sync-indicator');
+    
+    if (url && key && window.supabase) {
+      try {
+        sbClient = window.supabase.createClient(url, key);
+        if (indicator) {
+          indicator.className = 'sync-badge supabase';
+          indicator.innerHTML = '☁️ Supabase Connected';
+        }
+        return true;
+      } catch (e) {
+        console.warn('Failed to init Supabase client:', e);
+      }
+    }
+    sbClient = null;
+    if (indicator) {
+      indicator.className = 'sync-badge local';
+      indicator.innerHTML = '● Local Storage Active';
+    }
+    return false;
+  }
+
+  async function loadDiary() {
+    if (sbClient) {
+      try {
+        const { data, error } = await sbClient
+          .from('anime_diary')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (!error && data) {
+          diaryItems = data;
+          renderDiary();
+          return;
+        }
+      } catch (err) {
+        console.warn('Supabase fetch failed, falling back to local storage:', err);
+      }
+    }
+    
+    // LocalStorage fallback
+    const stored = localStorage.getItem('aniquest_diary_v1');
+    if (stored) {
+      try {
+        diaryItems = JSON.parse(stored);
+      } catch(e) {
+        diaryItems = [];
+      }
+    } else {
+      // Sample seed data so users immediately see entries
+      diaryItems = [
+        { id: '1', title: 'Solo Leveling', status: 'to-watch', rating: '9', date: new Date().toLocaleDateString() },
+        { id: '2', title: 'Hunter x Hunter', status: 'completed', rating: '10', date: new Date().toLocaleDateString() },
+        { id: '3', title: 'Attack on Titan', status: 'completed', rating: '10', date: new Date().toLocaleDateString() }
+      ];
+      saveLocal();
+    }
+    renderDiary();
+  }
+
+  function saveLocal() {
+    localStorage.setItem('aniquest_diary_v1', JSON.stringify(diaryItems));
+  }
+
+  function switchDiaryTab(tab) {
+    currentDiaryTab = tab;
+    const tabToWatch = document.getElementById('tab-to-watch');
+    const tabCompleted = document.getElementById('tab-completed');
+    if (tabToWatch) tabToWatch.classList.toggle('active', tab === 'to-watch');
+    if (tabCompleted) tabCompleted.classList.toggle('active', tab === 'completed');
+    renderDiary();
+  }
+
+  async function handleDiarySubmit(e) {
+    e.preventDefault();
+    const titleInput = document.getElementById('anime-title');
+    const statusInput = document.getElementById('anime-status');
+    const ratingInput = document.getElementById('anime-rating');
+    
+    const title = titleInput.value.trim();
+    const status = statusInput.value;
+    const rating = ratingInput.value;
+    if (!title) return;
+
+    const newItem = {
+      id: Date.now().toString(),
+      title,
+      status,
+      rating,
+      date: new Date().toLocaleDateString()
+    };
+
+    if (sbClient) {
+      try {
+        const { data, error } = await sbClient.from('anime_diary').insert([
+          { title, status, rating: rating ? parseInt(rating) : null }
+        ]).select();
+        if (!error && data && data.length > 0) {
+          newItem.id = data[0].id;
+        }
+      } catch(err) {
+        console.warn('Supabase insert failed:', err);
+      }
+    }
+
+    diaryItems.unshift(newItem);
+    saveLocal();
+    titleInput.value = '';
+    ratingInput.value = '';
+    switchDiaryTab(status);
+  }
+
+  async function toggleAnimeStatus(id) {
+    const item = diaryItems.find(x => x.id === id);
+    if (!item) return;
+    const newStatus = item.status === 'to-watch' ? 'completed' : 'to-watch';
+    item.status = newStatus;
+
+    if (sbClient) {
+      try {
+        await sbClient.from('anime_diary').update({ status: newStatus }).eq('id', id);
+      } catch (e) {
+        console.warn('Supabase update failed:', e);
+      }
+    }
+    saveLocal();
+    renderDiary();
+  }
+
+  async function deleteAnime(id) {
+    diaryItems = diaryItems.filter(x => x.id !== id);
+    if (sbClient) {
+      try {
+        await sbClient.from('anime_diary').delete().eq('id', id);
+      } catch (e) {
+        console.warn('Supabase delete failed:', e);
+      }
+    }
+    saveLocal();
+    renderDiary();
+  }
+
+  function renderDiary() {
+    const listEl = document.getElementById('diary-list');
+    if (!listEl) return;
+    const countToWatch = diaryItems.filter(x => x.status === 'to-watch').length;
+    const countCompleted = diaryItems.filter(x => x.status === 'completed').length;
+    
+    const countToWatchEl = document.getElementById('count-to-watch');
+    const countCompletedEl = document.getElementById('count-completed');
+    if (countToWatchEl) countToWatchEl.textContent = countToWatch;
+    if (countCompletedEl) countCompletedEl.textContent = countCompleted;
+
+    const filtered = diaryItems.filter(x => x.status === currentDiaryTab);
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `
+        <div class="diary-empty">
+          <span>${currentDiaryTab === 'to-watch' ? '📋' : '🏆'}</span>
+          <p>No animes in your <strong>${currentDiaryTab === 'to-watch' ? 'To-Watch' : 'Completed'}</strong> list yet.</p>
+          <p style="font-size:0.82rem; margin-top:6px; opacity:0.8;">Use the form above to add an anime!</p>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(item => {
+      const isToWatch = item.status === 'to-watch';
+      const ratingHtml = item.rating ? `<div class="diary-card-rating">★ ${item.rating}/10 Score</div>` : '';
+      const toggleLabel = isToWatch ? '✓ Mark as Completed' : '↺ Move to To-Watch';
+
+      return `
+        <div class="diary-card">
+          <div>
+            <div class="diary-card-top">
+              <h3 class="diary-card-title">${escapeHtml(item.title)}</h3>
+              <span class="diary-status-pill ${item.status}">${isToWatch ? 'To-Watch' : 'Completed'}</span>
+            </div>
+            ${ratingHtml}
+          </div>
+          <div class="diary-card-actions">
+            <button class="diary-action-btn toggle" onclick="toggleAnimeStatus('${item.id}')">${toggleLabel}</button>
+            <button class="diary-action-btn delete" onclick="deleteAnime('${item.id}')" title="Delete">🗑️ Remove</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>'"]/g, tag => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    }[tag] || tag));
+  }
+
+  // Supabase Modal controls
+  function openSupabaseModal() {
+    document.getElementById('sb-url').value = localStorage.getItem('aniquest_sb_url') || '';
+    document.getElementById('sb-key').value = localStorage.getItem('aniquest_sb_key') || '';
+    document.getElementById('supabase-modal').style.display = 'flex';
+  }
+  function closeSupabaseModal() {
+    document.getElementById('supabase-modal').style.display = 'none';
+  }
+  function closeSupabaseModalOnBackdrop(e) {
+    if (e.target.id === 'supabase-modal') closeSupabaseModal();
+  }
+  function saveSupabaseConfig() {
+    const url = document.getElementById('sb-url').value.trim();
+    const key = document.getElementById('sb-key').value.trim();
+    if (!url || !key) {
+      alert('Please enter both your Supabase Project URL and Anon Key.');
+      return;
+    }
+    localStorage.setItem('aniquest_sb_url', url);
+    localStorage.setItem('aniquest_sb_key', key);
+    closeSupabaseModal();
+    initSupabase();
+    loadDiary();
+  }
+  function disconnectSupabase() {
+    localStorage.removeItem('aniquest_sb_url');
+    localStorage.removeItem('aniquest_sb_key');
+    closeSupabaseModal();
+    initSupabase();
+    loadDiary();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initSupabase();
+    loadDiary();
+  });
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
