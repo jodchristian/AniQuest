@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
@@ -24,7 +24,7 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Nunito', sans-serif; background: var(--light-bg); color: var(--text); overflow-x: hidden; }
 
-  /* ── NAV ── */
+  /* -- NAV -- */
   nav {
     display: flex; align-items: center; justify-content: space-between;
     padding: 18px 48px; background: rgba(17,21,28,0.92);
@@ -43,7 +43,7 @@
   }
   .nav-cta:hover { background: #485875; transform: translateY(-1px); }
 
-  /* ── HERO ── */
+  /* -- HERO -- */
   .hero {
     min-height: 88vh; position: relative; overflow: hidden;
     background: linear-gradient(135deg, #11151C 0%, #212D40 50%, #364156 100%);
@@ -90,7 +90,7 @@
   .petal { position: absolute; width: 14px; height: 14px; background: url('https://www.svgrepo.com/show/530218/sakura.svg') center/contain no-repeat; opacity: 0.7; animation: fall linear infinite; pointer-events: none; z-index: 3; }
   @keyframes fall { 0% { transform: translateY(-60px) rotate(0deg); opacity: .8; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
 
-  /* ── ABOUT ── */
+  /* -- ABOUT -- */
   .about {
     display: flex; gap: 48px; align-items: center; padding: 80px 48px;
     background: #212D40; max-width: 1100px; margin: 0 auto; border-radius: var(--radius);
@@ -112,7 +112,7 @@
   .know-more:hover { color: var(--accent); border-color: var(--accent); }
   .pickaxe-icon { font-size: 2.5rem; opacity: 0.12; position: absolute; right: -10px; top: 20px; transform: rotate(-20deg); }
 
-  /* ── ANIMES TO WATCH SLIDER ── */
+  /* -- ANIMES TO WATCH SLIDER -- */
   .featured { padding: 80px 48px; text-align: center; }
   .section-label { font-size: 0.75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); margin-bottom: 28px; font-weight: 600; }
   .projects-track-wrapper { position: relative; width: 100%; }
@@ -186,7 +186,7 @@
     }
   }
 
-  /* ── QUOTE BANNER ── */
+  /* -- QUOTE BANNER -- */
   .quote-banner {
     background: url('https://images3.alphacoders.com/132/1326056.jpg') center/cover no-repeat;
     position: relative; padding: 80px 48px; display: flex; align-items: flex-end;
@@ -200,13 +200,13 @@
 
 
 
-  /* ── FOOTER ── */
+  /* -- FOOTER -- */
   footer { background: var(--dark); color: rgba(255,255,255,0.7); text-align: center; padding: 28px 48px; font-size: 0.85rem; }
   footer span { color: var(--accent); }
 
   /* scrollbar */
   ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
-  /* ── ANIME DIARY ── */
+  /* -- ANIME DIARY -- */
   .diary-section {
     padding: 80px 48px;
     max-width: 1100px;
@@ -232,37 +232,7 @@
     margin: 0 auto 18px;
     line-height: 1.6;
   }
-  .supabase-status-bar {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    background: rgba(17, 21, 28, 0.75);
-    padding: 6px 18px;
-    border-radius: 50px;
-    border: 1px solid rgba(125, 147, 178, 0.25);
-    font-size: 0.8rem;
-  }
-  .sync-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 600;
-  }
-  .sync-badge.local { color: var(--accent); }
-  .sync-badge.supabase { color: #52c41a; }
-  .supabase-btn {
-    background: transparent;
-    border: none;
-    color: var(--text);
-    font-size: 0.8rem;
-    cursor: pointer;
-    text-decoration: underline;
-    opacity: 0.85;
-    transition: opacity .2s, color .2s;
-  }
-  .supabase-btn:hover { opacity: 1; color: var(--accent); }
-
-  /* Add Anime Form */
+/* Add Anime Form */
   .diary-add-card {
     background: #11151C;
     border-radius: var(--radius);
@@ -572,7 +542,7 @@
 <section class="about" id="about">
   <div class="about-imgs">
     <img class="about-img-main" src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=500&q=80" alt="Anime scene"/>
-    <div class="pickaxe-icon">📺</div>
+    <div class="pickaxe-icon">??</div>
   </div>
   <div class="about-text">
     <p class="eyebrow">Streaming Platform</p>
@@ -636,13 +606,7 @@
     <p class="section-label">Personal Tracker</p>
     <h2 class="diary-title">My Anime Diary</h2>
     <p class="diary-subtitle">Track your anime journey. Organize what you plan to binge and chronicle what you have conquered.</p>
-    
-    <!-- Supabase Status & Sync Bar -->
-    <div class="supabase-status-bar">
-      <span id="sync-indicator" class="sync-badge local">● Local Storage Active</span>
-      <button class="supabase-btn" onclick="openSupabaseModal()">⚙️ Supabase Settings</button>
-    </div>
-  </div>
+</div>
 
   <!-- Add Anime Form Card -->
   <form class="diary-add-card" id="diary-form" onsubmit="handleDiarySubmit(event)">
@@ -658,12 +622,12 @@
     <div>
       <select id="anime-rating">
         <option value="">Score (Optional)</option>
-        <option value="10">⭐⭐⭐⭐⭐ (10/10 Masterpiece)</option>
-        <option value="9">⭐⭐⭐⭐½ (9/10 Great)</option>
-        <option value="8">⭐⭐⭐⭐ (8/10 Very Good)</option>
-        <option value="7">⭐⭐⭐½ (7/10 Good)</option>
-        <option value="6">⭐⭐⭐ (6/10 Fine)</option>
-        <option value="5">⭐⭐½ (5/10 Average)</option>
+        <option value="10">????? (10/10 Masterpiece)</option>
+        <option value="9">????� (9/10 Great)</option>
+        <option value="8">???? (8/10 Very Good)</option>
+        <option value="7">???� (7/10 Good)</option>
+        <option value="6">??? (6/10 Fine)</option>
+        <option value="5">??� (5/10 Average)</option>
       </select>
     </div>
     <button type="submit" class="diary-add-btn">+ Add Anime</button>
@@ -683,28 +647,6 @@
   <div class="diary-list" id="diary-list"></div>
 </section>
 
-<!-- Supabase Connection Modal -->
-<div class="modal-backdrop" id="supabase-modal" style="display: none;" onclick="closeSupabaseModalOnBackdrop(event)">
-  <div class="modal-card">
-    <button class="modal-close" onclick="closeSupabaseModal()">&times;</button>
-    <h3>Connect to Supabase</h3>
-    <p class="modal-desc">Sync your anime diary across devices with your own Supabase project in real time.</p>
-    <div class="modal-field">
-      <label for="sb-url">Project URL</label>
-      <input type="url" id="sb-url" placeholder="https://your-project.supabase.co" />
-    </div>
-    <div class="modal-field">
-      <label for="sb-key">Anon / Public API Key</label>
-      <input type="password" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
-    </div>
-    <div class="modal-actions">
-      <button class="btn-save-sb" onclick="saveSupabaseConfig()">Save &amp; Connect</button>
-      <button class="btn-disconnect-sb" onclick="disconnectSupabase()">Use Local Storage</button>
-    </div>
-    <div class="modal-sql-hint">
-      <small>Connects directly to your <code>anime_diary</code> table.</small>
-    </div>
-  </div>
 </div>
 
 <!-- QUOTE BANNER -->
@@ -756,7 +698,7 @@
   })();
 </script>
 <script>
-  // ── ANIME DIARY STATE & SUPABASE SYNC ──
+  // -- ANIME DIARY STATE & SUPABASE SYNC --
   let diaryItems = [];
   let currentDiaryTab = 'to-watch';
   let sbClient = null;
@@ -764,26 +706,16 @@
   function initSupabase() {
     const url = localStorage.getItem('aniquest_sb_url');
     const key = localStorage.getItem('aniquest_sb_key');
-    const indicator = document.getElementById('sync-indicator');
-    
-    if (url && key && window.supabase) {
+if (url && key && window.supabase) {
       try {
         sbClient = window.supabase.createClient(url, key);
-        if (indicator) {
-          indicator.className = 'sync-badge supabase';
-          indicator.innerHTML = '☁️ Supabase Connected';
-        }
-        return true;
+return true;
       } catch (e) {
         console.warn('Failed to init Supabase client:', e);
       }
     }
     sbClient = null;
-    if (indicator) {
-      indicator.className = 'sync-badge local';
-      indicator.innerHTML = '● Local Storage Active';
-    }
-    return false;
+return false;
   }
 
   async function loadDiary() {
@@ -921,7 +853,7 @@
     if (filtered.length === 0) {
       listEl.innerHTML = `
         <div class="diary-empty">
-          <span>${currentDiaryTab === 'to-watch' ? '📋' : '🏆'}</span>
+          <span>${currentDiaryTab === 'to-watch' ? '??' : '??'}</span>
           <p>No animes in your <strong>${currentDiaryTab === 'to-watch' ? 'To-Watch' : 'Completed'}</strong> list yet.</p>
           <p style="font-size:0.82rem; margin-top:6px; opacity:0.8;">Use the form above to add an anime!</p>
         </div>
@@ -931,8 +863,8 @@
 
     listEl.innerHTML = filtered.map(item => {
       const isToWatch = item.status === 'to-watch';
-      const ratingHtml = item.rating ? `<div class="diary-card-rating">★ ${item.rating}/10 Score</div>` : '';
-      const toggleLabel = isToWatch ? '✓ Mark as Completed' : '↺ Move to To-Watch';
+      const ratingHtml = item.rating ? `<div class="diary-card-rating">? ${item.rating}/10 Score</div>` : '';
+      const toggleLabel = isToWatch ? '? Mark as Completed' : '? Move to To-Watch';
 
       return `
         <div class="diary-card">
@@ -945,7 +877,7 @@
           </div>
           <div class="diary-card-actions">
             <button class="diary-action-btn toggle" onclick="toggleAnimeStatus('${item.id}')">${toggleLabel}</button>
-            <button class="diary-action-btn delete" onclick="deleteAnime('${item.id}')" title="Delete">🗑️ Remove</button>
+            <button class="diary-action-btn delete" onclick="deleteAnime('${item.id}')" title="Delete">??? Remove</button>
           </div>
         </div>
       `;
@@ -957,39 +889,6 @@
     return String(str).replace(/[&<>'"]/g, tag => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
     }[tag] || tag));
-  }
-
-  // Supabase Modal controls
-  function openSupabaseModal() {
-    document.getElementById('sb-url').value = localStorage.getItem('aniquest_sb_url') || '';
-    document.getElementById('sb-key').value = localStorage.getItem('aniquest_sb_key') || '';
-    document.getElementById('supabase-modal').style.display = 'flex';
-  }
-  function closeSupabaseModal() {
-    document.getElementById('supabase-modal').style.display = 'none';
-  }
-  function closeSupabaseModalOnBackdrop(e) {
-    if (e.target.id === 'supabase-modal') closeSupabaseModal();
-  }
-  function saveSupabaseConfig() {
-    const url = document.getElementById('sb-url').value.trim();
-    const key = document.getElementById('sb-key').value.trim();
-    if (!url || !key) {
-      alert('Please enter both your Supabase Project URL and Anon Key.');
-      return;
-    }
-    localStorage.setItem('aniquest_sb_url', url);
-    localStorage.setItem('aniquest_sb_key', key);
-    closeSupabaseModal();
-    initSupabase();
-    loadDiary();
-  }
-  function disconnectSupabase() {
-    localStorage.removeItem('aniquest_sb_url');
-    localStorage.removeItem('aniquest_sb_key');
-    closeSupabaseModal();
-    initSupabase();
-    loadDiary();
   }
 
   document.addEventListener('DOMContentLoaded', () => {
